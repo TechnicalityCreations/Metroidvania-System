@@ -397,7 +397,7 @@ size_flags_horizontal = 3
 
 [node name="Map" type="Node2D" parent="MapView" unique_id=1013525378]
 unique_name_in_owner = true
-position = Vector2(-18624, -10368)
+position = Vector2(-4080, -2752)
 
 [node name="OverlayLayer" type="Control" parent="MapView" unique_id=568938680]
 unique_name_in_owner = true

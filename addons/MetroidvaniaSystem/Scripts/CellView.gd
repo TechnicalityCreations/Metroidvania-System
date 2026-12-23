@@ -39,7 +39,7 @@ func _init(parent_item: RID, theme: MapTheme = null) -> void:
 		_theme = MetSys.settings.theme
 	
 	if _theme.center_texture:
-		_cell_size = _theme.center_texture.get_size()
+		_cell_size = _theme.center_texture.get_size() / MetSys.settings.mapResolution
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
@@ -126,18 +126,18 @@ func _draw():
 			symbol = cell_data.get_symbol()
 		
 		if symbol > - 1 and symbol < _theme.symbols.size():
-			_draw_texture(_theme.symbols[symbol], Color.WHITE, -_theme.symbols[symbol].get_size() * 0.5 + _cell_size * 0.5)
+			_draw_texture(_theme.symbols[symbol], Color.WHITE, -_theme.symbols[symbol].get_size() / MetSys.settings.mapResolution * 0.5 + _cell_size * 0.5)
 
 func _draw_texture(texture: Texture2D, color := Color.WHITE, offset := Vector2(), direction := 0):
 	match direction:
 		MetroidvaniaSystem.R:
-			RenderingServer.canvas_item_add_texture_rect(_canvas_item, Rect2(offset, texture.get_size()), texture.get_rid(), false, color)
+			RenderingServer.canvas_item_add_texture_rect(_canvas_item, Rect2(offset, texture.get_size() / MetSys.settings.mapResolution), texture.get_rid(), false, color)
 		MetroidvaniaSystem.D:
-			RenderingServer.canvas_item_add_texture_rect(_canvas_item, Rect2(offset, texture.get_size() * Vector2(-1, 1)), texture.get_rid(), false, color, true)
+			RenderingServer.canvas_item_add_texture_rect(_canvas_item, Rect2(offset, texture.get_size() * Vector2(-1, 1) / MetSys.settings.mapResolution), texture.get_rid(), false, color, true)
 		MetroidvaniaSystem.L:
-			RenderingServer.canvas_item_add_texture_rect(_canvas_item, Rect2(offset, texture.get_size() * Vector2(-1, -1)), texture.get_rid(), false, color)
+			RenderingServer.canvas_item_add_texture_rect(_canvas_item, Rect2(offset, texture.get_size() * Vector2(-1, -1) / MetSys.settings.mapResolution), texture.get_rid(), false, color)
 		MetroidvaniaSystem.U:
-			RenderingServer.canvas_item_add_texture_rect(_canvas_item, Rect2(offset, texture.get_size() * Vector2(1, -1)), texture.get_rid(), false, color, true)
+			RenderingServer.canvas_item_add_texture_rect(_canvas_item, Rect2(offset, texture.get_size() * Vector2(1, -1) / MetSys.settings.mapResolution), texture.get_rid(), false, color, true)
 
 func _draw_regular_borders(cell_data: CellData, display_flags: int, discovered: int):
 	var map_data: MetroidvaniaSystem.MapData = MetSys.map_data
@@ -414,26 +414,26 @@ func _draw_border(i: int, texture: Texture2D, color: Color):
 	var pos: Vector2
 	match i:
 		MetroidvaniaSystem.R:
-			pos.x = _cell_size.x - texture.get_width()
+			pos.x = _cell_size.x - texture.get_width() / MetSys.settings.mapResolution
 		MetroidvaniaSystem.D:
-			pos.y = _cell_size.y - texture.get_width()
+			pos.y = _cell_size.y - texture.get_width() / MetSys.settings.mapResolution
 	
 	match i:
 		MetroidvaniaSystem.R, MetroidvaniaSystem.L:
-			pos.y = _cell_size.y * 0.5 - texture.get_height() * 0.5
+			pos.y = _cell_size.y * 0.5 - texture.get_height()  / MetSys.settings.mapResolution * 0.5
 		MetroidvaniaSystem.D, MetroidvaniaSystem.U:
-			pos.x = _cell_size.x * 0.5 - texture.get_height() * 0.5
+			pos.x = _cell_size.x * 0.5 - texture.get_height() / MetSys.settings.mapResolution * 0.5
 	
 	if _theme.use_shared_borders:
 		match i:
 			MetroidvaniaSystem.R:
-				pos.x += texture.get_width() / 2
+				pos.x += texture.get_width() / MetSys.settings.mapResolution / 2
 			MetroidvaniaSystem.D:
-				pos.y += texture.get_width() / 2
+				pos.y += texture.get_width() / MetSys.settings.mapResolution / 2
 			MetroidvaniaSystem.L:
-				pos.x -= texture.get_width() / 2
+				pos.x -= texture.get_width() / MetSys.settings.mapResolution / 2
 			MetroidvaniaSystem.U:
-				pos.y -= texture.get_width() / 2
+				pos.y -= texture.get_width() / MetSys.settings.mapResolution / 2
 	
 	_draw_texture(texture, color, pos, i)
 
@@ -499,18 +499,18 @@ func _draw_shared_corner(corner_offset: Vector2):
 	if corner_rotation == -1 or not corner_texture:
 		return
 	
-	_draw_texture(corner_texture, color, _cell_size - corner_texture.get_size() / 2 + corner_offset * _cell_size, corner_rotation)
+	_draw_texture(corner_texture, color, _cell_size - corner_texture.get_size() / MetSys.settings.mapResolution / 2 + corner_offset * _cell_size, corner_rotation)
 
 func _draw_corner(i: int, texture: Texture2D, color: Color):
 	match i:
 		MetroidvaniaSystem.R:
-			_draw_texture(texture, color, _cell_size - texture.get_size(), i)
+			_draw_texture(texture, color, _cell_size - texture.get_size() / MetSys.settings.mapResolution, i)
 		MetroidvaniaSystem.D:
-			_draw_texture(texture, color, Vector2.DOWN * (_cell_size.y - texture.get_height()), i)
+			_draw_texture(texture, color, Vector2.DOWN * (_cell_size.y - texture.get_height() / MetSys.settings.mapResolution), i)
 		MetroidvaniaSystem.L:
 			_draw_texture(texture, color, Vector2(), i)
 		MetroidvaniaSystem.U:
-			_draw_texture(texture, color, Vector2.RIGHT * (_cell_size.x - texture.get_width()), i)
+			_draw_texture(texture, color, Vector2.RIGHT * (_cell_size.x - texture.get_width() / MetSys.settings.mapResolution), i)
 
 func _rotate(i: int, amount := 1) -> int:
 	return (i + amount) % 4

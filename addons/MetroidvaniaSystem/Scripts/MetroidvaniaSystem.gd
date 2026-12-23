@@ -97,7 +97,7 @@ func _enter_tree() -> void:
 		map_data.cache_groups()
 
 func _update_theme():
-	CELL_SIZE = settings.theme.center_texture.get_size()
+	CELL_SIZE = settings.theme.center_texture.get_size() / MetSys.settings.mapResolution
 	map_updated.emit()
 
 ## Loads map data from the provided map data file. Can be used to support multiple separate world maps (for custom campaigns etc.). 
