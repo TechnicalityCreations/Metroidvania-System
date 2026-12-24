@@ -50,6 +50,9 @@ func modify_cell(cell_data: MetroidvaniaSystem.MapData.CellData, mode: int) -> b
 func add_symbol(texture: Texture2D):
 	var button := Button.new()
 	button.icon = texture
+	button.expand_icon = true
+	button.custom_minimum_size = MetSys.CELL_SIZE
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.toggle_mode = true
 	button.button_group = symbol_group
 	button.add_theme_color_override(&"icon_pressed_color", Color.WHITE)

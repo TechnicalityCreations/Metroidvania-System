@@ -32,6 +32,7 @@ script = SubResource("GDScript_5wqrn")
 shape = SubResource("RectangleShape2D_v5e3t")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=938371974]
+scale = Vector2(0.1, 0.1)
 texture = ExtResource("1_hy2v6")
 
 [connection signal="body_entered" from="." to="." method="collect"]

@@ -21,11 +21,11 @@ $ln;Defaltia;Shadia;Renegia
 [-1,-1,0]
 1,0,1,1||0|uid://bivakijktfees
 [-4,1,0]
--1,0,1,0|||uid://cdbeu2j3o78ll
+-1,0,1,0||1|uid://cdbeu2j3o78ll
 [-3,1,0]
-1,0,-1,0|||uid://cdbeu2j3o78ll
+1,0,-1,0||3|uid://cdbeu2j3o78ll
 [-5,1,0]
-1,0,0,0||1|uid://dafqk3u71on41
+1,0,0,0||0|uid://dafqk3u71on41
 [-5,1,1]
 1,0,0,0|e646ff,e68bff,e68bff,e68bff,e68bff|1|uid://bfw23ln6e6532
 [-4,1,1]
@@ -61,8 +61,8 @@ $ln;Defaltia;Shadia;Renegia
 [2,-1,0]
 0,-1,1,0|||uid://doae46einc26s
 [-2,1,0]
-0,0,1,-1|||uid://b1nanw80m5sqa
+0,0,1,-1||2|uid://b1nanw80m5sqa
 [-2,0,0]
-1,-1,0,-1|||uid://b1nanw80m5sqa
+1,-1,0,-1||0|uid://b1nanw80m5sqa
 [-2,-1,0]
 1,-1,0,0|||uid://b1nanw80m5sqa

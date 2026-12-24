@@ -12,57 +12,64 @@ var previous_name: String
 signal delete_request
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_SCENE_INSTANTIATED and not is_part_of_edited_scene():
-		resource_picker = %ResourcePicker
+    if what == NOTIFICATION_SCENE_INSTANTIATED and not is_part_of_edited_scene():
+        resource_picker = %ResourcePicker
 
 func _on_resource_selected(new_resource: Resource):
-	var undo_redo := EditorInterface.get_editor_undo_redo()
-	undo_redo.create_action(tr("Set Collectible Icon"))
-	undo_redo.add_do_property(resource_picker, &"edited_resource", new_resource)
-	undo_redo.add_do_property(self, &"previous_resource", new_resource)
-	undo_redo.add_undo_property(resource_picker, &"edited_resource", previous_resource)
-	undo_redo.add_undo_property(self, &"previous_resource", previous_resource)
-	undo_redo.commit_action()
+    var undo_redo := EditorInterface.get_editor_undo_redo()
+    undo_redo.create_action(tr("Set Collectible Icon"))
+    undo_redo.add_do_property(resource_picker, &"edited_resource", new_resource)
+    undo_redo.add_do_property(self, &"previous_resource", new_resource)
+    undo_redo.add_undo_property(resource_picker, &"edited_resource", previous_resource)
+    undo_redo.add_undo_property(self, &"previous_resource", previous_resource)
+    undo_redo.commit_action()
 
 func _on_name_changed():
-	var undo_redo := EditorInterface.get_editor_undo_redo()
-	undo_redo.create_action(tr("Rename Collectible"), UndoRedo.MERGE_ALL)
-	undo_redo.add_do_method(self, &"_set_text_if_different", line_edit.text)
-	undo_redo.add_do_property(self, &"previous_name", line_edit.text)
-	undo_redo.add_undo_property(line_edit, &"text", previous_name)
-	undo_redo.add_undo_property(self, &"previous_name", previous_name)
-	undo_redo.commit_action()
+    var undo_redo := EditorInterface.get_editor_undo_redo()
+    undo_redo.create_action(tr("Rename Collectible"), UndoRedo.MERGE_ALL)
+    undo_redo.add_do_method(self, &"_set_text_if_different", line_edit.text)
+    undo_redo.add_do_property(self, &"previous_name", line_edit.text)
+    undo_redo.add_undo_property(line_edit, &"text", previous_name)
+    undo_redo.add_undo_property(self, &"previous_name", previous_name)
+    undo_redo.commit_action()
 
 func _set_text_if_different(to_text: String):
-	if to_text != line_edit.text:
-		line_edit.text = to_text
+    if to_text != line_edit.text:
+        line_edit.text = to_text
 
 func get_data() -> FoundElement:
-	var data := FoundElement.new()
-	data.element = line_edit.text
-	
-	if resource_picker.edited_resource:
-		data.icon = load(resource_picker.edited_resource.resource_path)
-	return data
+    var data := FoundElement.new()
+    data.element = line_edit.text
+    
+    if resource_picker.edited_resource:
+        var icon : Texture2D = load(resource_picker.edited_resource.resource_path).duplicate()
+        var iconImage := icon.get_image()
+        if iconImage.is_compressed():
+            iconImage.decompress()
+        var size = icon.get_size() / MetSys.settings.mapResolution
+        iconImage.resize(size.x, size.y)
+        var texture = ImageTexture.create_from_image(iconImage)
+        data.icon = texture
+    return data
 
 func get_save_data() -> Dictionary:
-	var data: Dictionary
-	data.element = line_edit.text
-	
-	if resource_picker.edited_resource:
-		var path := resource_picker.edited_resource.resource_path
-		path = ResourceUID.path_to_uid(path)
-		data.icon = path
-	
-	return data
+    var data: Dictionary
+    data.element = line_edit.text
+    
+    if resource_picker.edited_resource:
+        var path := resource_picker.edited_resource.resource_path
+        path = ResourceUID.path_to_uid(path)
+        data.icon = path
+    
+    return data
 
 func set_data(data: Dictionary):
-	line_edit.text = data.element
-	previous_name = data.element
-	
-	if &"icon" in data:
-		resource_picker.edited_resource = load(data.icon)
-		previous_resource = resource_picker.edited_resource
+    line_edit.text = data.element
+    previous_name = data.element
+    
+    if &"icon" in data:
+        resource_picker.edited_resource = load(data.icon)
+        previous_resource = resource_picker.edited_resource
 
 func delete() -> void:
-	delete_request.emit()
+    delete_request.emit()

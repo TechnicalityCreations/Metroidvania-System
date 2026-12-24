@@ -302,7 +302,6 @@ var custom_cells: Dictionary[Vector3i, CellData]
 var assigned_scenes: Dictionary[String, Array]#[Vector3i]]
 var cell_groups: Dictionary[int, Array]#[Vector3i]]
 var custom_elements: Dictionary[Vector3i, CustomElement]
-
 var layer_names: PackedStringArray
 var scene_remaps: Dictionary[String, String]
 var group_names: PackedStringArray

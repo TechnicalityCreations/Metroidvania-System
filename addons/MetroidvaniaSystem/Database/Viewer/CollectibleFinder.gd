@@ -33,7 +33,7 @@ func start_scan() -> void:
 	var collectible_list: Array[FoundElement]
 	collectible_list.assign(%CollectibleList.get_children().map(func(item: Node) -> FoundElement: return item.get_data()))
 	
-	found_elements.clear()
+	found_elements.clear()	
 	for item in summary.get_children():
 		item.free()
 	
@@ -148,7 +148,7 @@ func setup_found(data: FoundElement):
 			top_left.x = mini(coords.x, top_left.x)
 			top_left.y = mini(coords.y, top_left.y)
 		
-		var pos := top_left + Vector2i(data.position / MetSys.settings.in_game_cell_size)
+		var pos := top_left
 		data.coords = Vector3i(pos.x, pos.y, room[0].z)
 		label.text = "%s %s" % [room_name, data.coords]
 	else:
@@ -169,19 +169,19 @@ func draw_collectibles_on_map(canvas_item: CanvasItem):
 		if not icon:
 			continue
 		
-		var target_size := icon.get_size() * (minf(MetSys.CELL_SIZE.x, MetSys.CELL_SIZE.y) / minf(icon.get_width(), icon.get_height()) * 0.9)
+		var target_size := icon.get_size() / MetSys.settings.mapResolution / 2
 		if element.coords != Vector3i.MAX:
 			var coords := element.coords
 			if coords.z != owner.current_layer:
 				continue
 			
-			var pos := Vector2(coords.x + owner.map_offset.x, coords.y + owner.map_offset.y) * MetSys.CELL_SIZE
-			canvas_item.draw_texture_rect(icon, Rect2(pos + MetSys.CELL_SIZE * 0.5 - target_size * 0.5, target_size), false)
+			var pos := Vector2((element.position.x/MetSys.settings.in_game_cell_size.x) + coords.x + owner.map_offset.x, (element.position.y/ MetSys.settings.in_game_cell_size.y) + coords.y + owner.map_offset.y) * MetSys.CELL_SIZE
+			canvas_item.draw_texture_rect(icon, Rect2(pos - target_size * 0.5, target_size), false)
 		else:
 			for coords in MetSys.map_data.get_cells_assigned_to(element.map):
 				if coords.z != owner.current_layer:
 					break
 				
-				var pos := Vector2(coords.x + owner.map_offset.x, coords.y + owner.map_offset.y) * MetSys.CELL_SIZE
-				canvas_item.draw_texture_rect(icon, Rect2(pos + MetSys.CELL_SIZE * 0.5 - target_size * 0.5, target_size), false)
+				var pos := Vector2((element.position.x/MetSys.settings.in_game_cell_size.x) + coords.x + owner.map_offset.x, (element.position.y/ MetSys.settings.in_game_cell_size.y) + coords.y + owner.map_offset.y) * MetSys.CELL_SIZE
+				canvas_item.draw_texture_rect(icon, Rect2(pos - target_size * 0.5, target_size), false)
 				break
