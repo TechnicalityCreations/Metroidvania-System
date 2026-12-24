@@ -19,3 +19,40 @@ _collectible_list = Array[Dictionary]([{
 &"element": "MapItem",
 &"icon": "uid://dpwli04va881g"
 }])
+visibleCollectibles = Array[String](["Collectible"])
+found_collectibles = [{
+"element": "Collectible",
+"icon": "res://SampleProject/Sprites/Collectible.png",
+"position": Vector2(2064, 160),
+"scene": "uid://cv55nv1c2sbiq"
+}, {
+"element": "Collectible",
+"icon": "res://SampleProject/Sprites/Collectible.png",
+"position": Vector2(560, 288),
+"scene": "uid://c0bb83117idye"
+}, {
+"element": "Collectible",
+"icon": "res://SampleProject/Sprites/Collectible.png",
+"position": Vector2(1176, 424),
+"scene": "uid://fry83bxgphhe"
+}, {
+"element": "Collectible",
+"icon": "res://SampleProject/Sprites/Collectible.png",
+"position": Vector2(432, 200),
+"scene": "uid://cdbeu2j3o78ll"
+}, {
+"element": "Collectible",
+"icon": "res://SampleProject/Sprites/Collectible.png",
+"position": Vector2(704, 288),
+"scene": "uid://swme0gqqjneh"
+}, {
+"element": "Collectible",
+"icon": "res://SampleProject/Sprites/Collectible.png",
+"position": Vector2(120, 112),
+"scene": "uid://cd5hqa33mccnu"
+}, {
+"element": "MapItem",
+"icon": "res://SampleProject/Sprites/MapItem.png",
+"position": Vector2(336, 360),
+"scene": "uid://doae46einc26s"
+}]

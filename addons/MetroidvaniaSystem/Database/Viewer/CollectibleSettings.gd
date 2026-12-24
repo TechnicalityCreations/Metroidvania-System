@@ -11,7 +11,9 @@ func _ready() -> void:
 	
 	MetSys.editor_plugin.presaved.connect(save_collectible_list)
 	%Settings.show()
+const FoundElement = preload("uid://cdl44ebe6tc0h").FoundElement
 
+@export_storage var found_collectibles : Array[FoundElement]
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED:
 		if not initialized and is_visible_in_tree() and is_node_ready():

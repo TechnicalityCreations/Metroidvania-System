@@ -12,6 +12,7 @@ const FoundElement = preload("uid://cdl44ebe6tc0h").FoundElement
 var thread: Thread
 var found_elements: Array[FoundElement]
 
+
 func _ready() -> void:
 	scan_progress.hide()
 	show_on_map.hide()
@@ -33,7 +34,7 @@ func start_scan() -> void:
 	var collectible_list: Array[FoundElement]
 	collectible_list.assign(%CollectibleList.get_children().map(func(item: Node) -> FoundElement: return item.get_data()))
 	
-	found_elements.clear()	
+	found_elements.clear()
 	for item in summary.get_children():
 		item.free()
 	
@@ -71,6 +72,22 @@ func _process(delta: float) -> void:
 		
 		count_label.text = str(count)
 		summary.add_child(HSeparator.new())
+	
+	var saved_pins: Array[Dictionary] = []
+	for found in found_elements:
+		var icon_ref := ""
+		if found.icon:
+			icon_ref = found.icon.resource_path
+		saved_pins.append({
+			"element": found.element,
+			"scene": found.scene,
+			"position": found.position,
+			"icon": icon_ref,
+		})
+	MetSys.settings.found_collectibles.clear()
+	MetSys.settings.found_collectibles.assign(saved_pins)
+	ResourceSaver.save(MetSys.settings)
+
 
 func scan_maps(element_list: Array[FoundElement]):
 	Thread.set_thread_safety_checks_enabled(false)
@@ -115,6 +132,7 @@ func scan_maps(element_list: Array[FoundElement]):
 		
 		scan_progress.value += 1
 
+
 func setup_header(data: FoundElement) -> Label:
 	var hbox := HBoxContainer.new()
 	summary.add_child(hbox)
@@ -122,7 +140,10 @@ func setup_header(data: FoundElement) -> Label:
 	var tex := TextureRect.new()
 	hbox.add_child(tex)
 	tex.texture = data.icon
-	
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tex.custom_minimum_size = data.icon.get_size()/MetSys.settings.mapResolution
+	tex.custom_maximum_size = tex.custom_minimum_size
 	var label := Label.new()
 	hbox.add_child(label)
 	label.text = data.element
@@ -171,17 +192,17 @@ func draw_collectibles_on_map(canvas_item: CanvasItem):
 		
 		var target_size := icon.get_size() / MetSys.settings.mapResolution / 2
 		if element.coords != Vector3i.MAX:
-			var coords := element.coords
+			var coords: Vector3i = element.coords
 			if coords.z != owner.current_layer:
 				continue
 			
-			var pos := Vector2((element.position.x/MetSys.settings.in_game_cell_size.x) + coords.x + owner.map_offset.x, (element.position.y/ MetSys.settings.in_game_cell_size.y) + coords.y + owner.map_offset.y) * MetSys.CELL_SIZE
+			var pos := Vector2((element.position.x / MetSys.settings.in_game_cell_size.x) + coords.x + owner.map_offset.x, (element.position.y / MetSys.settings.in_game_cell_size.y) + coords.y + owner.map_offset.y) * MetSys.CELL_SIZE
 			canvas_item.draw_texture_rect(icon, Rect2(pos - target_size * 0.5, target_size), false)
 		else:
-			for coords in MetSys.map_data.get_cells_assigned_to(element.map):
+			for coords in MetSys.map_data.get_cells_assigned_to(element.scene):
 				if coords.z != owner.current_layer:
 					break
 				
-				var pos := Vector2((element.position.x/MetSys.settings.in_game_cell_size.x) + coords.x + owner.map_offset.x, (element.position.y/ MetSys.settings.in_game_cell_size.y) + coords.y + owner.map_offset.y) * MetSys.CELL_SIZE
+				var pos := Vector2((element.position.x / MetSys.settings.in_game_cell_size.x) + coords.x + owner.map_offset.x, (element.position.y / MetSys.settings.in_game_cell_size.y) + coords.y + owner.map_offset.y) * MetSys.CELL_SIZE
 				canvas_item.draw_texture_rect(icon, Rect2(pos - target_size * 0.5, target_size), false)
 				break

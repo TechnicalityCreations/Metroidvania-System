@@ -48,6 +48,8 @@ extends Resource
 
 @export_storage var _last_scene_folder: String
 @export_storage var _collectible_list: Array[Dictionary]
+@export var visibleCollectibles : Array[String]
+@export_storage var found_collectibles : Array
 @export_storage var _enabled_extensions: Array[StringName]
 
 var custom_elements: MetroidvaniaSystem.CustomElementManager

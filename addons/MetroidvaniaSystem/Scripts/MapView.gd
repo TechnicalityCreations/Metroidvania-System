@@ -57,13 +57,19 @@ var _force_mapped: bool
 func _init(parent_item: RID) -> void:
 	_canvas_item = RenderingServer.canvas_item_create()
 	RenderingServer.canvas_item_set_parent(_canvas_item, parent_item)
+	_collectibles_item = RenderingServer.canvas_item_create()
+	RenderingServer.canvas_item_set_parent(_collectibles_item, _canvas_item)
+	RenderingServer.canvas_item_set_z_index(_collectibles_item, 3)
 	recreate_cache.call_deferred()
+
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
+		RenderingServer.free_rid(_collectibles_item)
 		RenderingServer.free_rid(_canvas_item)
 		for cell in _cache.values():
 			cell.free()
+
 
 ## Discards all cached cells and initializes the whole map again. This method can update cell coordinates and map size, but it's rarely needed to be called manually.
 func recreate_cache():
@@ -190,6 +196,8 @@ func move(offset: Vector2i, new_layer := layer):
 		else:
 			_custom_elements_cache.erase(coords)
 	
+	draw_collectibles_on_map()
+	
 	for coords in element_list:
 		if coords.z != layer:
 			continue
@@ -209,6 +217,7 @@ func move(offset: Vector2i, new_layer := layer):
 			_cache[coords].free()
 	
 	_cache = new_cache
+
 
 ## Same as [method move], but moves to absolute coordinates instead of by offset.
 func move_to(coords: Vector3i):
@@ -255,6 +264,8 @@ func update_all():
 		_update_element(element)
 	
 	RenderingServer.canvas_item_clear(_canvas_item)
+	draw_collectibles_on_map()
+	
 	if skip_empty:
 		return
 	
@@ -266,6 +277,7 @@ func update_all():
 		for y in size.y:
 			for x in size.x:
 				RenderingServer.canvas_item_add_texture_rect(_canvas_item, Rect2(Vector2(x, y) * MetSys.CELL_SIZE, texture_size), texture_rid)
+
 
 ## Updates a specific cell. Prints error if no cell with the given [param coords] is visible. See also [method update_all].
 func update_cell(coords: Vector3i):
@@ -335,6 +347,64 @@ func _update_all_with_mapped():
 	for cell: CellView in _cache.values():
 		cell._force_mapped = _force_mapped
 		cell.update()
+
+var _collectibles_item: RID
+
+func draw_collectibles_on_map():
+	RenderingServer.canvas_item_clear(_collectibles_item)
+	if MetSys.settings.found_collectibles.is_empty():
+		print_verbose("MapView: found_collectibles is empty")
+		return
+	
+	var view_rect := Rect2i(_begin, size)
+	
+	for entry in MetSys.settings.found_collectibles:
+		if not (entry is Dictionary):
+			continue
+		
+		var scene_path: String = entry.get("scene", "")
+		var raw_pos: Vector2 = entry.get("position", Vector2.ZERO)
+		if not raw_pos.is_finite():
+			raw_pos = Vector2.ZERO
+		
+		var icon_ref := str(entry.get("icon", ""))
+		var icon: Texture2D = load(icon_ref) if not icon_ref.is_empty() and ResourceLoader.exists(icon_ref) else null
+		if not icon or scene_path.is_empty():
+			push_warning("MapView: skipped collectible '%s' (icon='%s', scene='%s')" % [entry.get("element", "?"), icon_ref, scene_path])
+			continue
+		
+		var room_cells: Array[Vector3i] = MetSys.map_data.get_cells_assigned_to(scene_path)
+		if room_cells.is_empty():
+			room_cells = MetSys.map_data.assigned_scenes.get(scene_path, [])
+		if room_cells.is_empty():
+			push_warning("MapView: no cells assigned to scene '%s'" % scene_path)
+			continue
+		
+		var minv := Vector2i.MAX
+		for cell_coords in room_cells:
+			minv.x = mini(minv.x, cell_coords.x)
+			minv.y = mini(minv.y, cell_coords.y)
+		var anchor := Vector3i(minv.x, minv.y, room_cells[0].z)
+		if anchor.z != layer:
+			continue
+		
+		var cell_offset := Vector2(
+			raw_pos.x / MetSys.settings.in_game_cell_size.x,
+			raw_pos.y / MetSys.settings.in_game_cell_size.y
+		)
+		var pin_cell := Vector3i(anchor.x + int(floor(cell_offset.x)), anchor.y + int(floor(cell_offset.y)), layer)
+		if not view_rect.has_point(Vector2i(pin_cell.x, pin_cell.y)):
+			continue
+		if MetSys.save_data and not _force_mapped and MetSys.save_data.is_cell_discovered(pin_cell) == 0:
+			continue
+		
+		var target_size: Vector2 = icon.get_size() / float(MetSys.settings.mapResolution) / 2.0
+		var pos: Vector2 = (Vector2(anchor.x - _begin.x, anchor.y - _begin.y) + cell_offset) * MetSys.CELL_SIZE
+		RenderingServer.canvas_item_add_texture_rect(_collectibles_item, Rect2(pos - target_size * 0.5, target_size), icon.get_rid(), false)
+
+
+
+
 
 class CustomElementInstance:
 	var canvas_item: RID
